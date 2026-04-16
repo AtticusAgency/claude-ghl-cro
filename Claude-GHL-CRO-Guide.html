@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude GHL CRO — Setup Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #0b0d12;
+    color: #e6e8ef;
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  @media print {
+    body { background: white; color: #1a1a2e; }
+    .hero { background: #1a1a2e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .step-card { border-color: #e0e0e0 !important; background: #fafafa !important; }
+    code { background: #f0f0f0 !important; color: #1a1a2e !important; }
+    pre { background: #f5f5f5 !important; color: #1a1a2e !important; }
+    .cta-box { background: #f0f7ff !important; border-color: #3b82f6 !important; }
+    .page-break { page-break-before: always; }
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0b0d12 0%, #1e1b4b 50%, #0b0d12 100%);
+    padding: 80px 40px;
+    text-align: center;
+    border-bottom: 1px solid #27272a;
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #10b981, #38bdf8, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .hero .subtitle {
+    font-size: 1.25rem;
+    color: #a1a1aa;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .hero .badge {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #e6e8ef;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #d4d4d8;
+  }
+
+  p { margin-bottom: 16px; color: #a1a1aa; }
+
+  .step-card {
+    border: 1px solid #27272a;
+    border-radius: 16px;
+    background: rgba(24, 24, 27, 0.5);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #38bdf8);
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 16px;
+  }
+
+  code {
+    background: rgba(39, 39, 42, 0.8);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.9em;
+    color: #10b981;
+  }
+
+  pre {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: #a1a1aa;
+  }
+
+  pre .cmd { color: #10b981; }
+  pre .comment { color: #52525b; }
+  pre .string { color: #38bdf8; }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .feature-item {
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 20px;
+    background: rgba(24, 24, 27, 0.3);
+  }
+
+  .feature-item h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #d4d4d8;
+  }
+
+  .feature-item p {
+    font-size: 0.85rem;
+    margin: 0;
+    color: #71717a;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #27272a;
+    margin: 48px 0;
+  }
+
+  .cta-box {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(56, 189, 248, 0.08));
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    margin: 48px 0;
+  }
+
+  .cta-box h2 {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+  }
+
+  .cta-box p {
+    color: #a1a1aa;
+    margin-bottom: 24px;
+  }
+
+  .cta-button {
+    display: inline-block;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #10b981, #38bdf8);
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .cta-button:hover { opacity: 0.9; }
+
+  .footer {
+    text-align: center;
+    padding: 40px;
+    color: #52525b;
+    font-size: 0.85rem;
+    border-top: 1px solid #27272a;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0;
+  }
+
+  ul li {
+    padding: 6px 0;
+    padding-left: 24px;
+    position: relative;
+    color: #a1a1aa;
+  }
+
+  ul li::before {
+    content: ">";
+    position: absolute;
+    left: 4px;
+    color: #10b981;
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  .prereq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .prereq-item {
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .prereq-item .icon { font-size: 1.5rem; margin-bottom: 8px; }
+  .prereq-item .name { font-weight: 600; font-size: 0.9rem; color: #d4d4d8; }
+  .prereq-item .desc { font-size: 0.75rem; color: #71717a; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Claude GHL CRO</h1>
+  <div class="subtitle">
+    Your AI-powered sales pipeline dashboard.<br>
+    Real-time GoHighLevel data. Zero manual reporting.
+  </div>
+  <div class="badge">Built with Claude Code</div>
+</div>
+
+<div class="content">
+
+  <!-- WHAT YOU GET -->
+  <h2>What You Get</h2>
+  <div class="feature-grid">
+    <div class="feature-item">
+      <h4>Live Pipeline Board</h4>
+      <p>Every deal from GHL in a Kanban view, auto-refreshing every 2 minutes</p>
+    </div>
+    <div class="feature-item">
+      <h4>Revenue Tracking</h4>
+      <p>Rolling 30-day revenue, monthly won/lost, and quarterly forecasts</p>
+    </div>
+    <div class="feature-item">
+      <h4>Conversion Funnel</h4>
+      <p>See exactly where deals drop off, from lead to close</p>
+    </div>
+    <div class="feature-item">
+      <h4>Pipeline Coverage</h4>
+      <p>Weighted coverage ratio against your quarterly target</p>
+    </div>
+    <div class="feature-item">
+      <h4>Sales Velocity</h4>
+      <p>Track deal speed month-over-month with velocity trending</p>
+    </div>
+    <div class="feature-item">
+      <h4>Source Attribution</h4>
+      <p>Which channels generate deals and which actually close</p>
+    </div>
+    <div class="feature-item">
+      <h4>Stage Ageing</h4>
+      <p>Spot stuck deals before they ghost — colour-coded by urgency</p>
+    </div>
+    <div class="feature-item">
+      <h4>AI Co-pilot</h4>
+      <p>Claude Code can add prospects, update deals, and analyse your pipeline on command</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PREREQUISITES -->
+  <h2>Before You Start</h2>
+  <div class="prereq-grid">
+    <div class="prereq-item">
+      <div class="name">Node.js 18+</div>
+      <div class="desc">nodejs.org</div>
+    </div>
+    <div class="prereq-item">
+      <div class="name">Claude Code</div>
+      <div class="desc">npm i -g @anthropic-ai/claude-code</div>
+    </div>
+    <div class="prereq-item">
+      <div class="name">GHL Account</div>
+      <div class="desc">With API access enabled</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- STEP 1 -->
+  <div class="step-card">
+    <div class="step-number">1</div>
+    <h3>Install Dependencies</h3>
+    <p>Open your terminal, navigate to the project folder, and install:</p>
+    <pre><span class="cmd">cd</span> claude-ghl-cro
+<span class="cmd">npm install</span></pre>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-card">
+    <div class="step-number">2</div>
+    <h3>Create Your GHL Private Integration</h3>
+    <p>In GoHighLevel:</p>
+    <ul>
+      <li>Go to <strong>Settings &rarr; Integrations &rarr; Private Integrations</strong></li>
+      <li>Click <strong>Create</strong> and give it a name (e.g. "Pipeline Dashboard")</li>
+      <li>Enable these scopes: <code>contacts.readonly</code>, <code>contacts.write</code>, <code>opportunities.readonly</code>, <code>opportunities.write</code>, <code>calendars.readonly</code>, <code>calendars/events.readonly</code></li>
+      <li>Copy the <strong>Private Integration Token</strong></li>
+    </ul>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-card">
+    <div class="step-number">3</div>
+    <h3>Configure Environment Variables</h3>
+    <pre><span class="cmd">cp</span> .env.example .env.local</pre>
+    <p>Open <code>.env.local</code> and paste in your credentials:</p>
+    <pre><span class="comment"># Your GHL Private Integration Token</span>
+GHL_PRIVATE_TOKEN=<span class="string">pit-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</span>
+
+<span class="comment"># Your Location ID (from Settings &rarr; Business Profile URL)</span>
+GHL_LOCATION_ID=<span class="string">your-location-id</span>
+
+<span class="comment"># Your Pipeline ID (from Opportunities &rarr; Pipeline URL)</span>
+GHL_PIPELINE_ID=<span class="string">your-pipeline-id</span></pre>
+    <p><strong>Tip:</strong> Your Location ID is in the URL when you're in your GHL sub-account: <code>app.gohighlevel.com/v2/location/<strong>THIS_PART</strong>/...</code></p>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- STEP 4 -->
+  <div class="step-card">
+    <div class="step-number">4</div>
+    <h3>Map Your Pipeline Stages</h3>
+    <p>This is the key step. Open <code>lib/stages.ts</code> and map each of your GHL pipeline stage IDs to a dashboard bucket.</p>
+    <p><strong>The easy way:</strong> Run Claude Code and let it do this for you:</p>
+    <pre><span class="cmd">claude</span>
+<span class="comment"># Then say:</span>
+<span class="string">"Map my GHL pipeline stages"</span></pre>
+    <p>Claude will call the GHL API, fetch your pipeline stages, and update the file automatically.</p>
+    <p><strong>The manual way:</strong> Find your stage IDs in GHL (Opportunities &rarr; Pipeline &rarr; click each stage &rarr; check the URL) and edit <code>lib/stages.ts</code>:</p>
+    <pre>export const STAGE_TO_BUCKET: Record&lt;string, BucketKey&gt; = {
+  <span class="string">"abc123..."</span>: <span class="string">"new_lead"</span>,
+  <span class="string">"def456..."</span>: <span class="string">"in_conversation"</span>,
+  <span class="string">"ghi789..."</span>: <span class="string">"discovery_booked"</span>,
+  <span class="comment">// ... map all your stages</span>
+};</pre>
+    <p>Available buckets: <code>new_lead</code>, <code>in_conversation</code>, <code>discovery_booked</code>, <code>no_show</code>, <code>active_deal</code>, <code>closed_won</code>, <code>closed_lost</code>, <code>nurture</code>, <code>ghosted</code></p>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-card">
+    <div class="step-number">5</div>
+    <h3>Launch the Dashboard</h3>
+    <pre><span class="cmd">npm run dev</span></pre>
+    <p>Open <a href="http://localhost:3000" style="color: #38bdf8;">http://localhost:3000</a> — your pipeline data will load from GHL in seconds.</p>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step-card">
+    <div class="step-number">6</div>
+    <h3>Use Claude as Your CRO Co-pilot</h3>
+    <p>With Claude Code running in this project directory, you can:</p>
+    <ul>
+      <li><code>"Add John Smith as a no-show"</code> — Creates a contact + deal in GHL</li>
+      <li><code>"Move Sarah to active deal"</code> — Updates pipeline stage</li>
+      <li><code>"Set quarterly target to $200,000"</code> — Adjusts your revenue goals</li>
+      <li><code>"Show me which deals are stuck"</code> — Analyses stage ageing</li>
+      <li><code>"Why is our close rate dropping?"</code> — Digs into the data</li>
+      <li><code>"Add a chart showing meetings by source"</code> — Extends the dashboard</li>
+    </ul>
+  </div>
+
+  <hr class="divider">
+
+  <!-- VERIFY -->
+  <h2>Verify Your Setup</h2>
+  <p>Run the setup checker at any time:</p>
+  <pre><span class="cmd">npm run setup</span></pre>
+  <p>This will confirm your credentials are in place and stages are mapped.</p>
+
+  <hr class="divider">
+
+  <!-- CUSTOMIZATION -->
+  <h2>Customization</h2>
+
+  <h3>Revenue Targets</h3>
+  <p>Click "edit target" on the Coverage Gauge in the dashboard, or edit <code>data/targets.json</code> directly.</p>
+
+  <h3>Lead Source Categories</h3>
+  <p>The dashboard groups GHL source fields into categories (Referral, LinkedIn Outbound, Inbound, etc). To customise, edit the <code>normalizeSource()</code> function in <code>lib/advanced.ts</code>.</p>
+
+  <h3>Dashboard Branding</h3>
+  <p>Edit the title in <code>app/page.tsx</code> (search for "Sales Pipeline") and <code>app/layout.tsx</code>.</p>
+
+  <!-- CTA -->
+  <div class="cta-box">
+    <h2>Want Us to Set This Up For You?</h2>
+    <p>
+      We built this tool and we use it every day to run our own pipeline.<br>
+      If you'd like help customising it, connecting additional data sources,<br>
+      or building a full AI-powered sales system — let's talk.
+    </p>
+    <a href="https://app.gohighlevel.com/v2/preview/ZMkad5J1jeex7dUgchHP" class="cta-button">
+      Book a Call with Atticus Agency
+    </a>
+  </div>
+
+</div>
+
+<div class="footer">
+  Claude GHL CRO &mdash; Built by Atticus Agency with Claude Code<br>
+  Questions? Email luke@atticusagency.com
+</div>
+
+</body>
+</html>
